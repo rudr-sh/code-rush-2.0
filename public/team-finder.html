@@ -94,9 +94,17 @@ mark{background:var(--white);color:var(--black);border-radius:2px;padding:0 .08e
 .roster li{counter-increment:m;display:flex;align-items:baseline;gap:.9rem;padding:.8rem 0;border-bottom:0.5px solid rgba(255,255,255,0.08);font-size:1rem;font-weight:300;color:rgba(255,255,255,0.85)}
 .roster li::before{content:counter(m,decimal-leading-zero);font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.1em;color:var(--muted)}
 .fact .theme-link{flex-wrap:wrap;max-width:100%;gap:.35rem .6rem}
+.modal-title{overflow-wrap:anywhere}
+.facts.room{grid-template-columns:1fr 1.4fr;margin-top:-.8rem}
+.room-num{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.04em;line-height:1.1;color:var(--white)}
+.coord-name{font-size:1rem;font-weight:500;color:var(--white);overflow-wrap:anywhere}
+.tbd{font-size:.95rem;font-weight:300;color:var(--muted)}
+.call{display:inline-flex;align-items:center;gap:.45rem;margin-top:.5rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;letter-spacing:.06em;color:var(--white);text-decoration:none;border:0.5px solid rgba(255,255,255,0.25);border-radius:4px;padding:.4rem .75rem;transition:border-color .2s,background .2s}
+.call:hover,.call:focus-visible{border-color:var(--white);background:rgba(255,255,255,0.06)}
 @media(max-width:480px){
   .facts{grid-template-columns:1fr 1fr}
-  .facts .fact:nth-child(2){grid-column:1/-1;order:3} /* theme gets its own full-width row */
+  .facts:not(.room) .fact:nth-child(2){grid-column:1/-1;order:3} /* theme gets its own full-width row */
+  .facts.room{grid-template-columns:1fr}
   .modal-title{font-size:3rem}
 }
 body.lock{overflow:hidden}
@@ -106,14 +114,14 @@ body.lock{overflow:hidden}
 <body>
 
 <nav>
-  <a href="index.html" class="nav-logo">CODERUSH<span>2.0</span></a>
+  <a href="index.html" class="nav-logo">CODE<span>RUSH</span></a>
   <a href="index.html" class="nav-cta">Back to site</a>
 </nav>
 
 <section id="hero" class="compact">
   <div class="hero-grid-bg"></div>
   <div class="hero-gradient"></div>
-  <div class="hero-eyebrow">Theme Allocation</div>
+  <div class="hero-eyebrow">Team directory</div>
   <h1 class="hero-title display">Find your <span class="accent">team</span></h1>
   <p class="hero-subtitle">Search by <strong>team name</strong> or any <strong>member’s name</strong> to see your team ID and your allotted theme.</p>
   <form class="search" id="searchForm" role="search">
@@ -137,14 +145,15 @@ body.lock{overflow:hidden}
 
 <footer>
   <div class="footer-inner">
-    <div class="footer-brand"><div class="logo">CODERUSH 2.0</div><p class="tagline">Theme Allocation</p></div>
+    <div class="footer-brand"><div class="logo">CODE RUSH</div><p class="tagline">Team directory</p></div>
   </div>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 /* Data comes from teams.xlsx (or teams.csv) sitting next to this page.
-   Columns used: Team ID, Team Name, Member 1..4, Theme. Any other column is ignored. */
+   Columns used: Team ID, Team Name, Member 1..4, Theme, Room. Optional second sheet “Rooms”
+   (Room, Coordinator Name, Coordinator Phone) fills in the coordinator. Other columns are ignored. */
 let TEAMS = [];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -165,16 +174,31 @@ function parseCsv(text){
 }
 const tidy = s => { s = String(s ?? '').replace(/\s+/g, ' ').trim();
   return (s === s.toUpperCase() && s !== s.toLowerCase() && s.split(' ').some(w => w.length > 3)) ? s.toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()) : s; };
-function build(rows){
+const roomKey = v => String(v ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+const isRoomHead = h => ['room', 'room number', 'room no', 'room no.'].includes(h);
+function buildRooms(rows){
+  const map = {}; if (!rows || !rows.length) return map;
+  const head = rows[0].map(h => String(h).trim().toLowerCase());
+  const iR = head.findIndex(isRoomHead); if (iR < 0) return map;
+  const iN = head.findIndex((h, i) => i !== iR && h.includes('name'));
+  const iP = head.findIndex((h, i) => i !== iR && /phone|number|contact|mobile/.test(h));
+  rows.slice(1).forEach(r => { const k = roomKey(r[iR]); if (!k) return;
+    map[k] = { name: iN > -1 ? tidy(r[iN]) : '', phone: iP > -1 ? String(r[iP] ?? '').trim() : '' }; });
+  return map;
+}
+function build(rows, roomRows){
+  const rooms = buildRooms(roomRows);
   const head = (rows[0] || []).map(h => String(h).trim().toLowerCase());
-  const iId = head.indexOf('team id'), iName = head.indexOf('team name'), iTheme = head.indexOf('theme');
+  const iId = head.indexOf('team id'), iName = head.indexOf('team name'), iTheme = head.indexOf('theme'), iRoom = head.findIndex(isRoomHead);
   const iMem = head.map((h, i) => h.startsWith('member') ? i : -1).filter(i => i > -1);
   if (iId < 0 || iName < 0 || !iMem.length) throw new Error('Columns “Team ID”, “Team Name” and “Member 1…” are required.');
   return rows.slice(1).filter(r => String(r[iId] ?? '').trim() || String(r[iName] ?? '').trim()).map(r => {
     let id = String(r[iId] ?? '').trim(); if (/^\d+$/.test(id)) id = id.padStart(4, '0');
     return { id, name: String(r[iName] ?? '').replace(/\s+/g, ' ').trim(),
       members: iMem.map(i => tidy(r[i])).filter(Boolean),
-      theme: iTheme > -1 ? String(r[iTheme] ?? '').replace(/\s+/g, ' ').trim() : '' };
+      theme: iTheme > -1 ? String(r[iTheme] ?? '').replace(/\s+/g, ' ').trim() : '',
+      room: iRoom > -1 ? String(r[iRoom] ?? '').replace(/\s+/g, ' ').trim() : '',
+      coord: iRoom > -1 ? (rooms[roomKey(r[iRoom])] || null) : null };
   });
 }
 async function loadData(){
@@ -182,11 +206,14 @@ async function loadData(){
     if (!window.XLSX) throw 0;
     const r = await fetch('teams.xlsx', { cache: 'no-cache' }); if (!r.ok) throw 0;
     const wb = XLSX.read(await r.arrayBuffer(), { type: 'array' });
-    return build(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }));
+    const grab = n => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' });
+    const roomSheet = wb.SheetNames.find(n => n.trim().toLowerCase() === 'rooms');
+    return build(grab(wb.SheetNames[0]), roomSheet ? grab(roomSheet) : []);
   } catch (e) {
     if (e instanceof Error && /required/.test(e.message)) throw e;
     const r = await fetch('teams.csv', { cache: 'no-cache' }); if (!r.ok) throw new Error('Could not find teams.xlsx next to this page.');
-    return build(parseCsv(await r.text()));
+    let rr = []; try { const q = await fetch('rooms.csv', { cache: 'no-cache' }); if (q.ok) rr = parseCsv(await q.text()); } catch (_) {}
+    return build(parseCsv(await r.text()), rr);
   }
 }
 function hl(text, tokens){
@@ -239,7 +266,7 @@ modalBg.className = 'modal-bg';
 modalBg.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><button class="modal-close" aria-label="Close">×</button><div class="modal-eyebrow">Theme</div><h2 class="modal-title" id="mTitle"></h2><p class="modal-tag"></p><p class="modal-about"></p><div class="modal-sub">What’s covered</div><ul class="modal-list"></ul></div>';
 const teamBg = document.createElement('div');
 teamBg.className = 'modal-bg';
-teamBg.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="tTitle"><button class="modal-close" aria-label="Close">×</button><div class="modal-eyebrow"></div><h2 class="modal-title" id="tTitle"></h2><div class="facts"></div><div class="modal-sub">Team members</div><ol class="roster"></ol></div>';
+teamBg.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="tTitle"><button class="modal-close" aria-label="Close">×</button><div class="modal-eyebrow"></div><h2 class="modal-title" id="tTitle"></h2><div class="facts"></div><div class="facts room"></div><div class="modal-sub">Team members</div><ol class="roster"></ol></div>';
 document.body.appendChild(teamBg);
 document.body.appendChild(modalBg); /* added last so the theme popup opens on top of the team popup */
 let lastTeamFocus = null;
@@ -255,6 +282,13 @@ function openTeam(t, trigger){
       ? `<button class="theme-link" data-open="${esc(t.theme)}" aria-haspopup="dialog">${esc(t.theme)}<span class="more">Details</span></button>`
       : `<div class="fact-val" style="font-weight:300;color:var(--muted)">To be announced</div>`}</div>` +
     `<div class="fact"><span class="theme-label">Team size</span><div class="fact-val">${n} member${n === 1 ? '' : 's'}</div></div>`;
+  const roomLabel = /^\d+$/.test(t.room) ? 'Room ' + t.room : t.room;
+  const c = t.coord, tel = c && c.phone ? c.phone.replace(/[^\d+]/g, '') : '';
+  m.querySelector('.facts.room').innerHTML =
+    `<div class="fact"><span class="theme-label">Room</span>${t.room ? `<div class="room-num">${esc(roomLabel)}</div>` : '<div class="tbd">To be announced</div>'}</div>` +
+    `<div class="fact"><span class="theme-label">Room coordinator</span>${c && (c.name || c.phone)
+      ? (c.name ? `<div class="coord-name">${esc(c.name)}</div>` : '') + (tel ? `<a class="call" href="tel:${esc(tel)}" aria-label="Call ${esc(c.name || 'coordinator')}">☎ ${esc(c.phone)}</a>` : '')
+      : '<div class="tbd">To be announced</div>'}</div>`;
   m.querySelector('.roster').innerHTML = t.members.map((x, i) =>
     `<li><span>${esc(x)}</span>${i === 0 ? '<span class="leader">Leader</span>' : ''}</li>`).join('');
   lastTeamFocus = trigger; teamBg.classList.add('open'); document.body.classList.add('lock');
