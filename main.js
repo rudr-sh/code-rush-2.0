@@ -19,6 +19,13 @@ const BROCHURE_URL = "https://drive.google.com/file/d/159AtCiBRlvh5_V4qYfEh-GrZv
 const RULES_URL =
   "https://drive.google.com/file/d/1MxEF1Az2S_YJoHZfeDwSvtNfr8iOuknf/view?usp=sharing";
 
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.register-link')) {
+    e.preventDefault();          // don't open the form
+    e.stopImmediatePropagation(); // block other click handlers on it
+    alert('Registrations are closed!');
+  }
+}, true);
 const sectionList = [
   navbarHtml,
   heroHtml,
