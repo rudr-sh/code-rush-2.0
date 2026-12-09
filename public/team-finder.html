@@ -49,10 +49,10 @@
 .theme-label,.members-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.3rem}
 .theme-value{font-size:1rem;font-weight:500;color:var(--tc,var(--white))}
 /* theme colours */
-[data-theme=india]{--tc:#FF8A1F}
-[data-theme=china]{--tc:#F0383A}
-[data-theme=america]{--tc:#FFFFFF}
-[data-theme=russia]{--tc:#3D8BFF}
+[data-theme="fintech"]{--tc:#236bde}
+[data-theme="education"]{--tc:#FFFF00}
+[data-theme="sustainability"]{--tc:#1df03c}
+[data-theme="social good"]{--tc:#d91125}
 .team[data-theme]{border-top:2px solid var(--tc)}
 .dot{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--tc,var(--muted));margin-right:.5rem}
 .theme-value.none{font-weight:300;color:var(--muted)}
@@ -173,7 +173,9 @@ function parseCsv(text){
   return rows;
 }
 const tidy = s => { s = String(s ?? '').replace(/\s+/g, ' ').trim();
-  return (s === s.toUpperCase() && s !== s.toLowerCase() && s.split(' ').some(w => w.length > 3)) ? s.toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()) : s; };
+  return (s === s.toUpperCase() && s !== s.toLowerCase() && s.split(' ').some(w => w.length > 3)) ? s.toLowerCase().replace(/(^|[\s.])\S/g, m => m.toUpperCase()) : s; };
+const THEME_NAMES = ['Social Good', 'Fintech', 'Education', 'Sustainability'];
+const canonTheme = v => THEME_NAMES.find(n => n.toLowerCase() === v.toLowerCase()) || v;
 const roomKey = v => String(v ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 const isRoomHead = h => ['room', 'room number', 'room no', 'room no.'].includes(h);
 function buildRooms(rows){
@@ -196,7 +198,7 @@ function build(rows, roomRows){
     let id = String(r[iId] ?? '').trim(); if (/^\d+$/.test(id)) id = id.padStart(4, '0');
     return { id, name: String(r[iName] ?? '').replace(/\s+/g, ' ').trim(),
       members: iMem.map(i => tidy(r[i])).filter(Boolean),
-      theme: iTheme > -1 ? String(r[iTheme] ?? '').replace(/\s+/g, ' ').trim() : '',
+      theme: iTheme > -1 ? canonTheme(String(r[iTheme] ?? '').replace(/\s+/g, ' ').trim()) : '',
       room: iRoom > -1 ? String(r[iRoom] ?? '').replace(/\s+/g, ' ').trim() : '',
       coord: iRoom > -1 ? (rooms[roomKey(r[iRoom])] || null) : null };
   });
@@ -247,17 +249,17 @@ function doSearch(){
 /* ===== THEME DESCRIPTIONS (edit these) =====
    Key = theme name in lowercase. Shown in the popup when someone clicks a theme. */
 const THEME_INFO = {
-  india:   { tagline: 'Tagline for the India theme goes here.',
-             about:   'Description coming soon. This space will explain what the India theme is about and what teams are expected to build.',
+  'fintech': { tagline: 'Tagline for the Fintech theme goes here.',
+             about:   'Description coming soon. This space will explain what the Fintech theme is about and what teams are expected to build.',
              covers:  ['Topic one (placeholder)', 'Topic two (placeholder)', 'Topic three (placeholder)'] },
-  china:   { tagline: 'Tagline for the China theme goes here.',
-             about:   'Description coming soon. This space will explain what the China theme is about and what teams are expected to build.',
+  'education': { tagline: 'Tagline for the Education theme goes here.',
+             about:   'Description coming soon. This space will explain what the Education theme is about and what teams are expected to build.',
              covers:  ['Topic one (placeholder)', 'Topic two (placeholder)', 'Topic three (placeholder)'] },
-  america: { tagline: 'Tagline for the America theme goes here.',
-             about:   'Description coming soon. This space will explain what the America theme is about and what teams are expected to build.',
+  'sustainability': { tagline: 'Tagline for the Sustainability theme goes here.',
+             about:   'Description coming soon. This space will explain what the Sustainability theme is about and what teams are expected to build.',
              covers:  ['Topic one (placeholder)', 'Topic two (placeholder)', 'Topic three (placeholder)'] },
-  russia:  { tagline: 'Tagline for the Russia theme goes here.',
-             about:   'Description coming soon. This space will explain what the Russia theme is about and what teams are expected to build.',
+  'social good': { tagline: 'Tagline for the Social Good theme goes here.',
+             about:   'Description coming soon. This space will explain what the Social Good theme is about and what teams are expected to build.',
              covers:  ['Topic one (placeholder)', 'Topic two (placeholder)', 'Topic three (placeholder)'] }
 };
 /* =========================================== */
