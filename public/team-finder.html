@@ -249,19 +249,24 @@ function doSearch(){
 /* ===== THEME DESCRIPTIONS (edit these) =====
    Key = theme name in lowercase. Shown in the popup when someone clicks a theme. */
 const THEME_INFO = {
-  'fintech': { tagline: 'Tagline for the Fintech theme goes here.',
-             about:   'Description coming soon. This space will explain what the Fintech theme is about and what teams are expected to build.',
-             covers:  ['Topic one (placeholder)', 'Topic two (placeholder)', 'Topic three (placeholder)'] },
-  'education': { tagline: 'Tagline for the Education theme goes here.',
-             about:   'Description coming soon. This space will explain what the Education theme is about and what teams are expected to build.',
-             covers:  ['Topic one (placeholder)', 'Topic two (placeholder)', 'Topic three (placeholder)'] },
-  'sustainability': { tagline: 'Tagline for the Sustainability theme goes here.',
-             about:   'Description coming soon. This space will explain what the Sustainability theme is about and what teams are expected to build.',
-             covers:  ['Topic one (placeholder)', 'Topic two (placeholder)', 'Topic three (placeholder)'] },
-  'social good': { tagline: 'Tagline for the Social Good theme goes here.',
-             about:   'Description coming soon. This space will explain what the Social Good theme is about and what teams are expected to build.',
-             covers:  ['Topic one (placeholder)', 'Topic two (placeholder)', 'Topic three (placeholder)'] }
+  'fintech': {
+    tagline: 'Make money simpler, safer and open to everyone.',
+    about:   'Build a working prototype that changes how people save, spend, borrow, invest or pay. The best ideas solve a real money problem for students, families, small shop owners or people who are still outside the formal financial system.',
+    covers:  ['Digital payments and UPI-style experiences', 'Personal finance, budgeting and expense tracking', 'Fraud detection and financial security', 'Micro-loans and credit access for small businesses and first-time borrowers', 'Investing, savings and insurance made simple for beginners', 'Financial literacy tools in regional languages'] },
+  'education': {
+    tagline: 'Help people learn better, wherever they are.',
+    about:   'Build a tool that makes learning easier, more personal or more accessible, for students, teachers or self-learners. Think about who is left behind by today’s classrooms and apps, and design something that reaches them.',
+    covers:  ['Personalised and adaptive learning paths', 'AI tutors and instant doubt solving', 'Learning in regional languages and for low-bandwidth or offline use', 'Skill building, career guidance and placement preparation', 'Tools for teachers such as attendance, grading and content creation', 'Accessible learning for students with disabilities'] },
+  'sustainability': {
+    tagline: 'Build for a planet that can keep up.',
+    about:   'Build a solution that helps people, campuses, businesses or cities use fewer resources and waste less. Ideas that measure their impact, or make a greener choice the easy choice, stand out.',
+    covers:  ['Waste management, segregation and recycling', 'Energy efficiency and renewable energy', 'Carbon footprint tracking and green habits', 'Water conservation and quality monitoring', 'Sustainable farming and food-waste reduction', 'Green mobility, air quality and climate or disaster alerts'] },
+  'social good': {
+    tagline: 'Technology that helps people and strengthens communities.',
+    about:   'Build a solution that improves everyday life for people who need it most. This theme includes healthcare, and goes further to cover any social challenge where technology can widen access, protect people or bring communities together. If your idea is mainly about learning, money or the environment, it fits the Education, Fintech or Sustainability theme better.',
+    covers:  ['Healthcare access, telemedicine, health records and medicine reminders', 'Mental health and wellbeing support', 'Accessibility and inclusion for people with disabilities and senior citizens', 'Women’s and child safety', 'Disaster relief, emergency response and community alerts', 'Civic services, such as reporting local issues and finding government schemes', 'Food security, donation drives and NGO or volunteer coordination', 'Livelihoods and jobs for rural and underserved communities'] }
 };
+
 /* =========================================== */
 const modalBg = document.createElement('div');
 modalBg.className = 'modal-bg';
